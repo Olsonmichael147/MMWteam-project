@@ -135,7 +135,7 @@ public class AppBuilder{
         return this;
     }
 
-    public AppBuilder addBattleView() {
+    public AppBuilder addBattleView(Client client) {
         this.battleViewModel = new BattleViewModel();
         BattlePresenter presenter = new BattlePresenter(this.battleViewModel);
         BattleInteractor interactor = new BattleInteractor(new Board(), presenter);

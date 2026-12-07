@@ -9,14 +9,15 @@ import java.net.Socket;
 public class Main {
     public static void main(String[] args) throws IOException {
         AppBuilder appBuilder = new AppBuilder();
+        Client client = new Client(new Socket("localhost", 5000));
         JFrame application = appBuilder
                 .addLoginView()
                 .addRegisterView()
                 .addConfirmEmailView()
                 .addHomeView()
                 .addTempView()
-                .addBattleView()
-                .addStartGameUseCase(new Client(new Socket("localhost", 5000)))
+                .addBattleView(client)
+                .addStartGameUseCase(client)
                 .addLoginUseCase()
                 .addEnterQueueUseCase()
                 .addRegisterUseCase()
