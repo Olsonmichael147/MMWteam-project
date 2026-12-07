@@ -1,8 +1,11 @@
 package Battle_Folder.Entities;
 
 public class CardCopyFactory {
-    public static CardAbstract copyCard(String name, String type, boolean owner){
+    public static CardAbstract copyCard(String name, String type, boolean owner, int hp, int charges, int atk){
         HandCard start = HandCardFactory.makeCard(name, owner);
+        start.setHp(hp);
+        start.setCharges(charges);
+        start.setAtk(atk);
         if (type.equals("Hand")){return start;}
         PrepCard prep = PrepCardFactory.makeCard(start);
         if(type.equals("Prep")){
