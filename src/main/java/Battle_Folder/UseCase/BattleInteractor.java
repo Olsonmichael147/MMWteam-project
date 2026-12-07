@@ -21,8 +21,9 @@ public class BattleInteractor implements BattleInputBoundary {
     private ActionTurn actionTurn;
     private boolean inBattle = false;
     private BattleTurn battleTurn;
+    private BattleSocketBoundary battleSocketBoundary;
 
-    public BattleInteractor(Board board, BattleOutputBoundary presenter) {
+    public BattleInteractor(Board board, BattleOutputBoundary presenter, BattleSocketBoundary socketBoundary) {
         this.board = board;
         this.presenter = presenter;
     }
@@ -224,6 +225,8 @@ public class BattleInteractor implements BattleInputBoundary {
             showMana(prepTurn, blueTurn);
         }
 
+        //send board data to opponent
+        this.battleSocketBoundary.sendBoard(board);
     }
 
 
