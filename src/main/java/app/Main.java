@@ -25,17 +25,13 @@ public class Main {
                 .addEnterQueueUseCase()
                 .addRegisterUseCase()
                 .addConfirmEmailUseCase()
+                .addResetPasswordUseCase()
+                .addForgotPasswordUseCase()
                 .build();
 
         application.setSize(1000, 1000);
         application.setLocationRelativeTo(null);
         application.setVisible(true);
 
-//        GitHubAPI gitHubAPI = new GitHubAPI();
-//        GitHubFile gitHubFile = gitHubAPI.readFile("src/data/users.json");
-//        System.out.println(gitHubFile.getContent());
-//        JSONObject newUser = new JSONObject().put("item2", "test2");
-//        gitHubFile.getContent().put(newUser);
-//        gitHubAPI.writeFile("Testing Adding Users", gitHubFile);
     }
 }

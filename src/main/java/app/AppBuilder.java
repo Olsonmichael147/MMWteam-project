@@ -3,13 +3,21 @@ package app;
 import Battle_Folder.BattleBuilder;
 import Battle_Folder.Interface.BattleView;
 import Battle_Folder.InterfaceAdapter.BattleViewModel;
+import Battle_Folder.UseCase.BattleInteractor;
+import home.entities.CardInfoFactory;
 import entity.UserFactory;
 import frameworks_and_drivers.*;
 import frameworks_and_drivers.data_access.GitHubAPI;
+import home.entities.DisplayBoard;
+import home.interface_adapter.editDecks.EnterDeckController;
+import home.interface_adapter.editDecks.EnterDeckPresenter;
+import home.interface_adapter.editDecks.EnterDeckViewModel;
 import home.interface_adapter.queue.EnterQueueController;
 import home.interface_adapter.start_game.StartGameController;
 import home.interface_adapter.start_game.StartGamePresenter;
 import home.socket.Client;
+import home.use_case.editDeck.EditDeckInteractor;
+import home.use_case.editDeck.EditDeckOutputData;
 import home.use_case.queue.EnterQueueInputBoundary;
 import home.use_case.queue.EnterQueueInteractor;
 import home.use_case.queue.EnterQueueSocketBoundary;
@@ -17,11 +25,13 @@ import home.use_case.queue.EnterQueueSocketInteractor;
 import home.use_case.start_game.StartGameInputBoundary;
 import home.use_case.start_game.StartGameInteractor;
 import home.use_case.start_game.StartGameOutputBoundary;
+import home.views.DecksView;
 import home.views.HomeView;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.confirm_email.ConfirmEmailController;
 import interface_adapter.confirm_email.ConfirmEmailPresenter;
 import interface_adapter.confirm_email.ConfirmEmailViewModel;
+import interface_adapter.data_access.DeckDataAccessObject;
 import interface_adapter.data_access.FileAccessInterface;
 import interface_adapter.data_access.UserDataAccessObject;
 import interface_adapter.forgot_password.ForgotPasswordController;
@@ -41,6 +51,7 @@ import use_case.UserSession;
 import use_case.confirm_email.ConfirmEmailInputBoundary;
 import use_case.confirm_email.ConfirmEmailInteractor;
 import use_case.confirm_email.ConfirmEmailOutputBoundary;
+import use_case.data_access.DeckDataAccessInterface;
 import use_case.data_access.UserDataAccessInterface;
 import use_case.forgot_password.ForgotPasswordInputBoundary;
 import use_case.forgot_password.ForgotPasswordInteractor;
@@ -70,6 +81,11 @@ public class AppBuilder{
     final ViewManagerModel viewManagerModel = new ViewManagerModel();
     ViewManager viewManager = new ViewManager(mainPanel, cardLayout, viewManagerModel);
 
+    private EnterDeckViewModel enterDeckViewModel;
+    private EnterDeckController enterDeckController;
+    private EditDeckInteractor editDeckInteractor;
+    private DecksView enterDeckView;
+
     private VerificationService verificationService = new VerificationService(new MailjetEmailSender());
     private PendingRegistration pendingRegistration = new PendingRegistration();
     private PasswordHasher passwordHasher = new PBKDF2Hasher();
@@ -78,8 +94,10 @@ public class AppBuilder{
 
     private FileAccessInterface gitHubAPI = new GitHubAPI();
     private UserFactory userFactory = new UserFactory();
+    private CardInfoFactory cardInfoFactory = new CardInfoFactory();
 
     private UserDataAccessInterface userDataAccessObject = new UserDataAccessObject(gitHubAPI, userFactory);
+    private DeckDataAccessInterface deckDataAccessObject = new DeckDataAccessObject(gitHubAPI, cardInfoFactory);
 
 
     private LoginView loginView;
@@ -146,6 +164,17 @@ public class AppBuilder{
     public AppBuilder addHomeView() {
         this.homeView = new HomeView();
         mainPanel.add(homeView, HomeView.VIEW_NAME);
+        return this;
+    }
+    public AppBuilder addEnterDeckUseCase(){
+        if (userSession.getCurrentUser() == null){return this;}
+        enterDeckViewModel = new EnterDeckViewModel();
+        editDeckInteractor = new EditDeckInteractor(new DisplayBoard(),
+                new DeckDataAccessObject(gitHubAPI, cardInfoFactory), new EnterDeckPresenter(enterDeckViewModel));
+        enterDeckController = new EnterDeckController(editDeckInteractor);
+        enterDeckView = new DecksView(enterDeckViewModel,
+                enterDeckController, userSession.getCurrentUser().getUsername());
+
         return this;
     }
 
@@ -218,6 +247,27 @@ public class AppBuilder{
     }
 
 
+    public AppBuilder addForgotPasswordUseCase(){
+        final ForgotPasswordOutputBoundary forgotPasswordPresenter = new ForgotPasswordPresenter(forgotPasswordViewModel,
+                viewManagerModel);
+        final ForgotPasswordInputBoundary forgotPasswordInteractor = new ForgotPasswordInteractor(forgotPasswordPresenter,
+                userDataAccessObject, verificationService, userSession);
+        ForgotPasswordController forgotPasswordController = new ForgotPasswordController(forgotPasswordInteractor);
+        forgotPasswordView.setForgotPasswordController(forgotPasswordController);
+        return this;
+    }
+
+    public AppBuilder addResetPasswordUseCase(){
+        final ResetPasswordOutputBoundary resetPasswordPresenter = new ResetPasswordPresenter(resetPasswordViewModel,
+                viewManagerModel, forgotPasswordViewModel);
+        final ResetPasswordInputBoundary resetPasswordInteractor = new ResetPasswordInteractor(resetPasswordPresenter,
+                passwordHasher, userDataAccessObject, userSession);
+        ResetPasswordController resetPasswordController = new ResetPasswordController(resetPasswordInteractor);
+        resetPasswordView.setResetPasswordController(resetPasswordController);
+        return this;
+    }
+
+
     public AppBuilder addStartGameUseCase(Client client) {
         if (battleView == null) {
             throw new IllegalStateException("Call addBattleView(client) before addStartGameUseCase(client)");
@@ -243,6 +293,8 @@ public class AppBuilder{
 
         return this;
     }
+
+
 
     public JFrame build() {
         final JFrame application = new JFrame("");
