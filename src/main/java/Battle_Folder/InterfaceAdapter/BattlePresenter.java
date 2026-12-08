@@ -2,24 +2,55 @@ package Battle_Folder.InterfaceAdapter;
 
 import Battle_Folder.UseCase.BattleOutputBoundary;
 import Battle_Folder.UseCase.BattleOutputData;
+import Battle_Folder.UseCase.ReceiveBoardOutputBoundary;
 
 /** Turns use case results into display text. */
-public class BattlePresenter implements BattleOutputBoundary {
+public class BattlePresenter implements BattleOutputBoundary, ReceiveBoardOutputBoundary {
 
     private final BattleViewModel viewModel;
+    private boolean playerBlue = true;
 
     public BattlePresenter(BattleViewModel viewModel) {
         this.viewModel = viewModel;
     }
 
+    public void setPlayerBlue(boolean playerBlue) {
+        this.playerBlue = playerBlue;
+        BattleViewModel.State current = viewModel.getState();
+        if (current != null) {
+            viewModel.setState(new BattleViewModel.State(
+                    current.layout, current.cards, current.blueMana, current.redMana, playerBlue));
+        }
+    }
+
     @Override
     public void present(BattleOutputData data) {
-        BattleViewModel.CardState[][] cards = new BattleViewModel.CardState[data.cards.length][];
-        for (int r = 0; r < data.cards.length; r++) {
-            cards[r] = new BattleViewModel.CardState[data.cards[r].length];
-            for (int c = 0; c < data.cards[r].length; c++) {
-                BattleOutputData.CardData card = data.cards[r][c];
+        BattleViewModel.CardState[][] cards = toCardStates(data.cards);
+        viewModel.setState(new BattleViewModel.State(data.layout, cards,
+                manaText(data.blueMana), manaText(data.redMana), playerBlue));
+    }
+
+    @Override
+    public void prepareSuccessView(BattleOutputData data) {
+        BattleViewModel.State current = viewModel.getState();
+        String blueMana = current == null ? manaText(data.blueMana) : current.blueMana;
+        String redMana = current == null ? manaText(data.redMana) : current.redMana;
+        viewModel.setState(new BattleViewModel.State(
+                data.layout, toCardStates(data.cards), blueMana, redMana, playerBlue));
+    }
+
+    private BattleViewModel.CardState[][] toCardStates(BattleOutputData.CardData[][] source) {
+        BattleViewModel.CardState[][] cards = new BattleViewModel.CardState[source.length][];
+        for (int r = 0; r < source.length; r++) {
+            cards[r] = new BattleViewModel.CardState[source[r].length];
+            for (int c = 0; c < source[r].length; c++) {
+                BattleOutputData.CardData card = source[r][c];
                 if (card != null) {
+                    boolean opponentHand = card.inHand &&
+                            (playerBlue ? r == 0 : r == source.length - 1);
+                    if (opponentHand) {
+                        continue;
+                    }
 
                     if (!card.spellEffect.isEmpty()) {
                         cards[r][c] = new BattleViewModel.CardState(card.name, "Effect: " + card.spellEffect,
@@ -56,8 +87,7 @@ public class BattlePresenter implements BattleOutputBoundary {
             }
         }
 
-        viewModel.setState(new BattleViewModel.State(data.layout, cards,
-                manaText(data.blueMana), manaText(data.redMana)));
+        return cards;
     }
 
     private String manaText(Integer mana) {

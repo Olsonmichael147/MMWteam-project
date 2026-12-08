@@ -42,8 +42,10 @@ public class ConfirmEmailInteractor implements ConfirmEmailInputBoundary{
                     userSession.setCurrentUser(newUser);
                     userDataAccessObject.saveUser(newUser);
                     confirmEmailPresenter.completeRegistration();
+                    break;
                     case FORGOT_PASSWORD:
                         confirmEmailPresenter.completeForgotPassword();
+                        break;
             }
             return;
         }

@@ -7,13 +7,37 @@ import Battle_Folder.UseCase.BattleInputBoundary;
 public class BattleController {
 
     private final BattleInputBoundary interactor;
+    private final BattlePresenter presenter;
 
     public BattleController(BattleInputBoundary interactor) {
+        this(interactor, null);
+    }
+
+    public BattleController(BattleInputBoundary interactor, BattlePresenter presenter) {
         this.interactor = interactor;
+        this.presenter = presenter;
     }
 
     public void start(String[] creaturesB, String[] spellsB, String[] creaturesR, String[] spellsR) {
         interactor.start(creaturesB, spellsB, creaturesR, spellsR);
+    }
+
+    public void setTurnActive(boolean active) {
+        interactor.setTurnActive(active);
+    }
+
+    public void opponentEndedTurn() {
+        interactor.opponentEndedTurn();
+    }
+
+    public boolean isMyTurn() {
+        return interactor.isMyTurn();
+    }
+
+    public void setPlayerBlue(boolean playerBlue) {
+        if (presenter != null) {
+            presenter.setPlayerBlue(playerBlue);
+        }
     }
 
     /** Place a card in a slot (used by the game logic / demo setup). */

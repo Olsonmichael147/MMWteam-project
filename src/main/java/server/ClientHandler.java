@@ -10,6 +10,8 @@ public class ClientHandler implements Runnable {
     private BufferedReader bufferedReader;
     private String username;
     ClientHandler opponent;
+    boolean isTurnOwner;
+    boolean isBluePlayer;
 
     // Possible statuses: HOME, GAME, QUEUE
     String status;
@@ -56,9 +58,18 @@ public class ClientHandler implements Runnable {
     public void run() {
         while (socket.isConnected()) {
             try {
-                Message message = MessageCodec.decodeMessage(bufferedReader.readLine());
+                String line = bufferedReader.readLine();
+                if (line == null) {
+                    closeEverything();
+                    break;
+                }
+                Message message = MessageCodec.decodeMessage(line);
                 if (status.equals("HOME") && message.getType() == MessageType.QUEUE) {
                     Matchmaker.findMatch(this);
+                }
+
+                if (message.getType() == MessageType.BOARD_UPDATE) {
+                    Matchmaker.forwardBoardUpdate(this, message);
                 }
             } catch (IOException e) {
                 closeEverything();

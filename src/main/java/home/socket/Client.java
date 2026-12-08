@@ -1,5 +1,7 @@
 package home.socket;
 
+import Battle_Folder.InterfaceAdapter.ReceiveBoardController;
+import Battle_Folder.InterfaceAdapter.BattleController;
 import home.interface_adapter.start_game.StartGameController;
 import server.Message;
 import server.MessageCodec;
@@ -17,6 +19,8 @@ public class Client {
     private BufferedWriter bufferedWriter;
     private String username;
     private StartGameController startGameController;
+    private ReceiveBoardController receiveBoardController;
+    private BattleController battleController;
 
     public Client(Socket socket) {
         try {
@@ -60,7 +64,36 @@ public class Client {
                         System.out.println(message.getType().name() + " " + message.getPayload());
 
                         if (message.getType() == MessageType.MATCH_FOUND) {
-                            SwingUtilities.invokeLater(()->startGameController.startGame());
+                            SwingUtilities.invokeLater(() -> {
+                                if (battleController != null) {
+                                    boolean isBluePlayer = message.getPayload().startsWith("BLUE:");
+                                    boolean startsNow = message.getPayload().endsWith("YOUR_TURN");
+                                    battleController.setPlayerBlue(isBluePlayer);
+                                    battleController.setTurnActive(startsNow);
+                                }
+                                if (startGameController != null) {
+                                    startGameController.startGame();
+                                }
+                            });
+                        }
+
+                        if (message.getType() == MessageType.BOARD_UPDATE) {
+                            SwingUtilities.invokeLater(() -> {
+                                if (battleController != null) {
+                                    battleController.opponentEndedTurn();
+                                }
+                                if (receiveBoardController != null) {
+                                    receiveBoardController.receiveBoard(message.getPayload());
+                                }
+                            });
+                        }
+
+                        if (message.getType() == MessageType.TURN_STARTED) {
+                            SwingUtilities.invokeLater(() -> {
+                                if (battleController != null) {
+                                    battleController.setTurnActive(true);
+                                }
+                            });
                         }
                     }
                 } catch (IOException e) {
@@ -76,5 +109,13 @@ public class Client {
 
     public void setStartGameController(StartGameController startGameController) {
         this.startGameController = startGameController;
+    }
+
+    public void setReceiveBoardController(ReceiveBoardController receiveBoardController) {
+        this.receiveBoardController = receiveBoardController;
+    }
+
+    public void setBattleController(BattleController battleController) {
+        this.battleController = battleController;
     }
 }

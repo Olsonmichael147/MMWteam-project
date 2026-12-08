@@ -23,19 +23,46 @@ public class BattleInteractor implements BattleInputBoundary {
     private ActionTurn actionTurn;
     private boolean inBattle = false;
     private BattleTurn battleTurn;
-    private ArrayList<String> creaturesB;
-    private ArrayList<String> creaturesR;
-    private ArrayList<String> spellsB;
-    private ArrayList<String> spellsR;
+    private final BattleSocketBoundary battleSocketBoundary;
+    private boolean myTurn;
+    private ArrayList<String> creaturesB = new ArrayList<>();
+    private ArrayList<String> creaturesR = new ArrayList<>();
+    private ArrayList<String> spellsB = new ArrayList<>();
+    private ArrayList<String> spellsR = new ArrayList<>();
 
-
+    /** Creates an offline battle instance, such as the standalone UI preview. */
     public BattleInteractor(Board board, BattleOutputBoundary presenter) {
+        this(board, presenter, ignored -> { });
+    }
+
+    public BattleInteractor(Board board, BattleOutputBoundary presenter, BattleSocketBoundary socketBoundary) {
         this.board = board;
         this.presenter = presenter;
+        this.battleSocketBoundary = socketBoundary;
     }
 
     public boolean isInPrep(){return inPrep;}
     public boolean isInAction(){return inAction;}
+
+    @Override
+    public boolean isMyTurn() {
+        return myTurn;
+    }
+
+    @Override
+    public void setTurnActive(boolean active) {
+        myTurn = active;
+        present();
+    }
+
+    @Override
+    public void opponentEndedTurn() {
+        if (myTurn) {
+            return;
+        }
+        advanceTurn();
+        present();
+    }
 
     @Override
     public boolean isInBattle() {
@@ -44,6 +71,7 @@ public class BattleInteractor implements BattleInputBoundary {
 
     @Override
     public void attack(int fromRow, int fromCol, int toRow, int toCol) {
+        if (!myTurn) return;
         System.out.println("attack from " + fromRow + " to " + toRow + ", blueTurn=" + blueTurn);
         if((blueTurn && (fromRow < 8 || toRow > 6)) || !blueTurn && (fromRow > 6 || toRow < 8) ){return;}
         else{
@@ -56,6 +84,7 @@ public class BattleInteractor implements BattleInputBoundary {
 
     @Override
     public void castSpell(int fromRow, int fromCol, int toRow, int toCol) {
+        if (!myTurn) return;
         if((blueTurn && (fromRow != 12)) || !blueTurn && fromRow != 0 ){return;}
         else{
             board.castSpell(fromRow, fromCol, toRow, toCol);
@@ -79,6 +108,7 @@ public class BattleInteractor implements BattleInputBoundary {
 
     @Override
     public void placeCard(PrepTurn prepTurn,  int row, int col, PrepCard card, boolean canAct) {
+        if (!myTurn) return;
         if (inPrep){
             board.placeCard(prepTurn, row, col, card.getName(), card.getHp(),
                     card.getAtk(), card.getCost(), canAct, card.getAbilityCost());
@@ -94,6 +124,7 @@ public class BattleInteractor implements BattleInputBoundary {
 
     @Override
     public void placeHandCard(PrepTurn prepTurn, int row, int col, HandCard card, boolean canAct) {
+        if (!myTurn) return;
         if (inPrep){
             board.placeCard(prepTurn, row, col, card.getName(), card.getHp(),
                     card.getAtk(), card.getCost(), canAct, card.getAbilityCost());
@@ -108,6 +139,7 @@ public class BattleInteractor implements BattleInputBoundary {
 
     @Override
     public void moveCard(int fromRow, int fromCol, int toRow, int toCol) {
+        if (!myTurn) return;
         if((blueTurn && (fromRow < 8)) || (!blueTurn && fromRow > 6)){return;}
 
         board.moveCard(fromRow, fromCol, toRow, toCol);
@@ -120,6 +152,7 @@ public class BattleInteractor implements BattleInputBoundary {
 
     @Override
     public void setCharges(int row, int col, int charges) {
+        if (!myTurn) return;
         board.setCharges(row, col, charges);
         present();
     }
@@ -150,39 +183,18 @@ public class BattleInteractor implements BattleInputBoundary {
     }
 
     private void present() {
-        BattleOutputData.CardData[][] cards = new BattleOutputData.CardData[Board.ROWS][Board.COLS];
-        for (int r = 0; r < Board.ROWS; r++) {
-            for (int c = 0; c < Board.COLS; c++) {
-                Board.CardAtSlot slotCard = board.getCardAtSlot(r, c);
-                Board.SpellAtSlot spellCard = board.getSpellAtSlot(r, c);
-
-                if (slotCard != null && slotCard.getCard() != null) { // skip empty slots and decks
-                    String phase = slotCard.getPhase();
-                    CardAbstract card = slotCard.getCard();
-                    cards[r][c] = new BattleOutputData.CardData(card.getName(), card.getHp(), card.getAtk(),
-                            card.getCost(), card.getCharges(), card.getAbilityCost(),
-                            phase.equals("Hand"), phase.equals("Prep"),
-                            phase.equals("Action"), phase.equals("Battle"),
-                            slotCard.isHighlighted());
-                }
-                if (spellCard != null){
-                    SpellAbstract spell = spellCard.getCard();
-                    BattleOutputData.CardData cardData = new BattleOutputData.CardData(spell.getName(), 0, 0,
-                            0, 0, 0, true,
-                            false, false, false, spellCard.isHighlighted());
-                    cardData.setSpellEffect(spell.getDescription());
-                    cardData.setHarmful(spell.isHarmful());
-                    cards[r][c] = cardData;
-                }
-
-
-            }
-        }
-        presenter.present(new BattleOutputData(board.getLayout(), cards, blueMana, redMana));
+        presenter.present(BattleOutputDataFactory.fromBoard(board, blueMana, redMana));
     }
     @Override
     public void endTurn() {
+        if (!myTurn) return;
+        advanceTurn();
+        sendBoardUpdate();
+        myTurn = false;
+        present();
+    }
 
+    private void advanceTurn() {
         if(inBattle){
             if (endGame()){
                 System.out.println(blueTurn? "Blue Wins!" : "Red Wins!");
@@ -285,12 +297,19 @@ public class BattleInteractor implements BattleInputBoundary {
 
     }
 
+    private void sendBoardUpdate() {
+        if (battleSocketBoundary != null) {
+            battleSocketBoundary.sendBoard(board);
+        }
+    }
+
 
     private PrepTurn newPrepTurn() {
         return new PrepTurn(blueTurn, turnNumber);
     }
 
     public void buyAbility(int row, int col){
+        if (!myTurn) return;
         if ((blueTurn && row <8) || (!blueTurn && row>4)){return;}
         if(board.getCardAtSlot(row, col).getCard().getAbilityCost() > actionTurn.getAPRemaining()){
             return;}

@@ -319,6 +319,29 @@ public class Board {
 
     }
 
+    /** Apply the public field from a snapshot. Both players keep their own hand. */
+    public void applyFieldSnapshot(CardAbstract[][] cards) {
+        for (int row = 1; row < ROWS - 1; row++) {
+            for (int col = 0; col < COLS; col++) {
+                if (LAYOUT[row].charAt(col) != 'L') continue;
+                Slot slot = slots[row][col];
+                CardAbstract card = cards[row][col];
+                if (card == null) {
+                    slot.clearCard();
+                    continue;
+                }
+                String phase = card instanceof BattleCard ? "Battle"
+                        : card instanceof ActionCard ? "Action" : "Prep";
+                CardAtSlot existing = slot.getCard();
+                if (existing instanceof BoardCard && phase.equals(existing.getPhase())) {
+                    existing.setCard(card);
+                } else {
+                    slot.setCard(new BoardCard(card, !(card instanceof PrepCard), phase));
+                }
+            }
+        }
+    }
+
     /** What is in a slot, or null if it is empty or a gap. */
     public CardAtSlot getCardAtSlot(int row, int col) {
         return slots[row][col] == null ? null : slots[row][col].getCard();

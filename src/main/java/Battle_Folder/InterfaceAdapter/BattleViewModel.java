@@ -29,12 +29,15 @@ public class BattleViewModel {
         public final CardState[][] cards; // null where there is no card
         public final String blueMana;
         public final String redMana;
+        public final boolean playerBlue;
 
-        public State(String[] layout, CardState[][] cards, String blueMana, String redMana) {
+        public State(String[] layout, CardState[][] cards, String blueMana, String redMana,
+                     boolean playerBlue) {
             this.layout = layout;
             this.cards = cards;
             this.blueMana = blueMana;
             this.redMana = redMana;
+            this.playerBlue = playerBlue;
         }
     }
 
