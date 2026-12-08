@@ -32,7 +32,6 @@ public class BoardSnapshotCodec {
                 cell.put("atk", card.getAtk());
                 cell.put("name", card.getName());
                 cell.put("ac", card.getCharges());
-                cell.put("owner", card.isOwner());
 
                 if (card instanceof BattleCard) {
                     cell.put("type", "Battle");
@@ -58,27 +57,32 @@ public class BoardSnapshotCodec {
         CardAbstract[][] slots = new CardAbstract[Board.ROWS][Board.COLS];
 
         JSONObject snapShot = new JSONObject(boardString);
-        JSONArray rows = new JSONArray(snapShot.getJSONArray("rows"));
+        JSONArray rows = snapShot.getJSONArray("rows");
+        if (rows.length() != Board.ROWS) {
+            throw new IllegalArgumentException("Board snapshot must contain " + Board.ROWS + " rows");
+        }
 
         for (int row = 0; row < Board.ROWS; row++) {
-            JSONArray cells = new JSONArray(rows.getJSONArray(row));
+            JSONArray cells = rows.getJSONArray(row);
+            if (cells.length() != Board.COLS) {
+                throw new IllegalArgumentException(
+                        "Board snapshot row " + row + " must contain " + Board.COLS + " cells");
+            }
             for (int col = 0; col < Board.COLS; col++) {
-                JSONObject cell = new JSONObject(cells.getJSONObject(col));
+                JSONObject cell = cells.getJSONObject(col);
 
                 if (!cell.isEmpty()) {
-                    CardAbstract card;
-                    // This snapshot is from the opponent, so reverse ownership
-                    // along with the board orientation.
-                    boolean owner = !cell.getBoolean("owner");
-                    card = CardCopyFactory.copyCard(cell.getString("name"), cell.getString("type"), owner);
+                    boolean owner = row > 5;
+                    CardAbstract card = CardCopyFactory.copyCard(
+                            cell.getString("name"), cell.getString("type"), owner);
 
                     card.setAtk(cell.getInt("atk"));
                     card.setHp(cell.getInt("hp"));
                     card.setCharges(cell.getInt("ac"));
 
-                    slots[Board.ROWS - 1 - row][col] = card;
+                    slots[row][col] = card;
                 } else {
-                    slots[Board.ROWS - 1 - row][col] = null;
+                    slots[row][col] = null;
                 }
 
 

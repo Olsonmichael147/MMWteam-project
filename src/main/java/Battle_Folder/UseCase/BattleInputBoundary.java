@@ -8,6 +8,12 @@ public interface BattleInputBoundary {
     /** Shows the current board. */
     void start(String[] creaturesB, String[] spellsB, String[] creaturesR, String[] spellsR);
 
+    void setTurnActive(boolean active);
+
+    void opponentEndedTurn();
+
+    boolean isMyTurn();
+
     void placeCard(PrepTurn prepTurn, int row, int col, PrepCard card, boolean canAct);
 
     void moveCard(int fromRow, int fromCol, int toRow, int toCol);

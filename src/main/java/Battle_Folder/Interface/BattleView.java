@@ -26,10 +26,13 @@ public class BattleView extends JPanel implements BattleObserver {
     private String[] spellsR;
     private final JLabel blueMana = new JLabel("", SwingConstants.CENTER);
     private final JLabel redMana = new JLabel("", SwingConstants.CENTER);
+    private final JButton endTurnButton = new JButton("End Turn");
 
     // null where the layout has no slot
     private Slot[][] slots;
     private Slot selected;
+    private JPanel boardGrid;
+    private boolean renderedPlayerBlue;
 
     public BattleView(BattleViewModel viewModel, BattleController controller,
                       String[] creaturesB, String[] creaturesR, String[] spellsB, String[] spellsR) {
@@ -41,54 +44,76 @@ public class BattleView extends JPanel implements BattleObserver {
         this.spellsR = spellsR;
         controller.start(creaturesB, spellsB, creaturesR, spellsR);
 
-        String[] layout = viewModel.getState().layout;
-        int rows = layout.length;
-        int cols = layout[0].length();
-        slots = new Slot[rows][cols];
-
-        setLayout(new GridLayout(rows, cols, 10, 10));
+        setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         setBackground(new Color(30, 30, 40));
-        JButton endTurn = new JButton("End Turn");
-        endTurn.addActionListener(e -> controller.endTurn());
-
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                char tile = layout[r].charAt(c);
-                if (tile == 'L' || tile == 'O' || tile == 'Y') {
-                    slots[r][c] = new Slot(r, c, tile);
-                    add(slots[r][c]);
-                } else if (tile == 'B') {
-                    blueMana.setForeground(Color.WHITE);
-                    add(blueMana);
-                } else if (tile == 'R') {
-                    redMana.setForeground(Color.WHITE);
-                    add(redMana);
-
-                } else if (tile == 'E') {
-                    this.add(endTurn);
-                } else {
-                    JPanel gap = new JPanel();
-                    gap.setOpaque(false);
-                    gap.setName("gap");
-                    add(gap);
-                }
-            }
-        }
+        endTurnButton.addActionListener(e -> controller.endTurn());
+        endTurnButton.setEnabled(controller.isMyTurn());
+        buildBoardGrid(viewModel.getState());
 
         viewModel.addObserver(this);
-
-
         render();
     }
 
 
     @Override
     public void onStateChanged(BattleViewModel.State state) {
+        if (state.playerBlue != renderedPlayerBlue) {
+            buildBoardGrid(state);
+        }
         render();
     }
 
+    /** Repositions model cells for this player's perspective without changing model coordinates. */
+    private void buildBoardGrid(BattleViewModel.State state) {
+        if (boardGrid != null) {
+            remove(boardGrid);
+        }
+
+        int rows = state.layout.length;
+        int cols = state.layout[0].length();
+        slots = new Slot[rows][cols];
+        boardGrid = new JPanel(new GridLayout(rows, cols, 10, 10));
+        boardGrid.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        boardGrid.setBackground(new Color(30, 30, 40));
+
+        for (int viewRow = 0; viewRow < rows; viewRow++) {
+            int modelRow = state.playerBlue ? viewRow : rows - 1 - viewRow;
+            for (int viewCol = 0; viewCol < cols; viewCol++) {
+                int modelCol = state.playerBlue ? viewCol : cols - 1 - viewCol;
+                char tile = state.layout[modelRow].charAt(modelCol);
+                if (tile == 'L' || tile == 'O' || tile == 'Y') {
+                    Slot slot = new Slot(modelRow, modelCol, tile);
+                    slots[modelRow][modelCol] = slot;
+                    boardGrid.add(slot);
+                } else if (tile == 'B') {
+                    blueMana.setForeground(Color.WHITE);
+                    boardGrid.add(blueMana);
+                } else if (tile == 'R') {
+                    redMana.setForeground(Color.WHITE);
+                    boardGrid.add(redMana);
+                } else if (tile == 'E') {
+                    boardGrid.add(endTurnButton);
+                } else {
+                    JPanel gap = new JPanel();
+                    gap.setOpaque(false);
+                    gap.setName("gap");
+                    boardGrid.add(gap);
+                }
+            }
+        }
+
+        selected = null;
+        renderedPlayerBlue = state.playerBlue;
+        add(boardGrid, BorderLayout.CENTER);
+        revalidate();
+        repaint();
+    }
+
     private void handleClick(Slot clicked) {
+        if (!controller.isMyTurn()) {
+            return;
+        }
         boolean hasCard = viewModel.getState().cards[clicked.row][clicked.col] != null;
         if (hasCard && controller.inAction()) {
             controller.buyAbility(clicked.row, clicked.col);
@@ -120,6 +145,7 @@ public class BattleView extends JPanel implements BattleObserver {
         }
         blueMana.setText(state.blueMana);
         redMana.setText(state.redMana);
+        endTurnButton.setEnabled(controller.isMyTurn());
         for (Slot[] row : slots) {
             for (Slot slot : row) {
                 if (slot != null) {

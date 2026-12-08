@@ -14,9 +14,10 @@ import home.socket.Client;
 /** Creates the battle screen and connects its local board to the socket client. */
 public class BattleBuilder {
 
-    public BattleView buildBattle(Client client) {
+    public BattleView buildBattle(Client client, BattleViewModel viewModel,
+                                  String[] creaturesB, String[] creaturesR,
+                                  String[] spellsB, String[] spellsR) {
         Board board = new Board();
-        BattleViewModel viewModel = new BattleViewModel();
         BattlePresenter presenter = new BattlePresenter(viewModel);
 
         BattleInteractor interactor = new BattleInteractor(
@@ -24,14 +25,13 @@ public class BattleBuilder {
                 presenter,
                 new BattleSocketSendBoard(client)
         );
-        BattleController battleController = new BattleController(interactor);
+        BattleController battleController = new BattleController(interactor, presenter);
+        client.setBattleController(battleController);
 
-        ReceiveBoardInteractor receiveInteractor = new ReceiveBoardInteractor(
-                board,
-                battleController::start
-        );
+        ReceiveBoardInteractor receiveInteractor = new ReceiveBoardInteractor(board, presenter);
         client.setReceiveBoardController(new ReceiveBoardController(receiveInteractor));
 
-        return new BattleView(viewModel, battleController);
+        return new BattleView(viewModel, battleController,
+                creaturesB, creaturesR, spellsB, spellsR);
     }
 }

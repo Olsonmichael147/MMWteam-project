@@ -94,6 +94,9 @@ public class AppBuilder{
     private ForgotPasswordView forgotPasswordView;
     private ForgotPasswordViewModel forgotPasswordViewModel;
 
+    private ResetPasswordView resetPasswordView;
+    private ResetPasswordViewModel resetPasswordViewModel;
+
     private HomeView homeView;
 
     private BattleView battleView;
@@ -133,25 +136,27 @@ public class AppBuilder{
         return this;
     }
 
+    public AppBuilder addResetPasswordView(){
+        resetPasswordViewModel = new ResetPasswordViewModel();
+        resetPasswordView = new ResetPasswordView(resetPasswordViewModel);
+        mainPanel.add(resetPasswordView, ResetPasswordViewModel.VIEW_NAME);
+        return this;
+    }
+
     public AppBuilder addHomeView() {
         this.homeView = new HomeView();
         mainPanel.add(homeView, HomeView.VIEW_NAME);
         return this;
     }
 
-    public AppBuilder addBattleView() {
+    public AppBuilder addBattleView(Client client) {
         this.battleViewModel = new BattleViewModel();
-        BattlePresenter presenter = new BattlePresenter(this.battleViewModel);
-        BattleInteractor interactor = new BattleInteractor(new Board(), presenter);
-        BattleController controller = new BattleController(interactor);
         String[] cards1 = {"Skit and Biscuit", "Flint", "Eliza", "Boris", "Eir", "Heathrow"};
         String [] cards2 = {"Nathaniel", "Henry", "Jax", "Cleo", "Joey", "Melany"};
         String[] cards3 = {"Battle Training", "Chain Lightning", "Hex"};
         String[] cards4 = {"Healing Spring", "Smite", "Firebolt"};
-        this.battleView = new BattleView(this.battleViewModel, controller, cards1, cards2, cards3, cards4);
-        mainPanel.add(battleView, BattleViewModel.VIEW_NAME);
-    public AppBuilder addBattleView(Client client) {
-        this.battleView = new BattleBuilder().buildBattle(client);
+        this.battleView = new BattleBuilder().buildBattle(
+                client, battleViewModel, cards1, cards2, cards3, cards4);
         // Keep the board taller than the application viewport so the scroll pane
         // can scroll instead of GridLayout shrinking all 13 rows to fit.
         battleView.setPreferredSize(new Dimension(900, 1300));
@@ -165,11 +170,31 @@ public class AppBuilder{
     }
 
     public AppBuilder addLoginUseCase(){
-        final LoginOutputBoundary loginPresenter = new LoginPresenter(viewManagerModel, registerViewModel,  loginViewModel);
+        final LoginOutputBoundary loginPresenter = new LoginPresenter(
+                viewManagerModel, registerViewModel, loginViewModel, forgotPasswordViewModel);
         final LoginInputBoundary loginInteractor = new LoginInteractor(loginPresenter, userDataAccessObject, passwordHasher);
 
         final LoginController loginController = new LoginController(loginInteractor);
         loginView.setLoginController(loginController);
+        return this;
+    }
+
+    public AppBuilder addForgotPasswordUseCase(){
+        ForgotPasswordOutputBoundary presenter = new ForgotPasswordPresenter(forgotPasswordViewModel, viewManagerModel);
+        ForgotPasswordInputBoundary interactor = new ForgotPasswordInteractor(
+                presenter, userDataAccessObject, verificationService, userSession);
+        ForgotPasswordController controller = new ForgotPasswordController(interactor);
+        forgotPasswordView.setForgotPasswordController(controller);
+        return this;
+    }
+
+    public AppBuilder addResetPasswordUseCase(){
+        ResetPasswordOutputBoundary presenter = new ResetPasswordPresenter(
+                resetPasswordViewModel, viewManagerModel, forgotPasswordViewModel);
+        ResetPasswordInputBoundary interactor = new ResetPasswordInteractor(
+                presenter, passwordHasher, userDataAccessObject, userSession);
+        ResetPasswordController controller = new ResetPasswordController(interactor);
+        resetPasswordView.setResetPasswordController(controller);
         return this;
     }
 
@@ -202,7 +227,7 @@ public class AppBuilder{
         }
 
         this.client = client;
-        final StartGameOutputBoundary startGamePresenter = new StartGamePresenter(viewManagerModel, battleViewModel);
+        final StartGameOutputBoundary startGamePresenter = new StartGamePresenter(viewManagerModel);
         final StartGameInputBoundary startGameInteractor = new StartGameInteractor(startGamePresenter);
         StartGameController startGameController = new StartGameController(startGameInteractor);
         client.setStartGameController(startGameController);
