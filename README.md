@@ -1,5 +1,7 @@
 # Project Name
 
+Slides URL: https://docs.google.com/presentation/d/1CeK7r9KIEr2H6gU19B89nUWq2FnPfcO9hr4CEthp_zw/edit?usp=sharing
+
 ## Team Information
 
 ### Team Members
