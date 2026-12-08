@@ -20,8 +20,6 @@ public class Main {
                 .addBattleView(client)
                 .addStartGameUseCase(client)
                 .addLoginUseCase()
-                .addForgotPasswordUseCase()
-                .addResetPasswordUseCase()
                 .addEnterQueueUseCase()
                 .addRegisterUseCase()
                 .addConfirmEmailUseCase()

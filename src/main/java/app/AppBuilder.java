@@ -208,25 +208,6 @@ public class AppBuilder{
         return this;
     }
 
-    public AppBuilder addForgotPasswordUseCase(){
-        ForgotPasswordOutputBoundary presenter = new ForgotPasswordPresenter(forgotPasswordViewModel, viewManagerModel);
-        ForgotPasswordInputBoundary interactor = new ForgotPasswordInteractor(
-                presenter, userDataAccessObject, verificationService, userSession);
-        ForgotPasswordController controller = new ForgotPasswordController(interactor);
-        forgotPasswordView.setForgotPasswordController(controller);
-        return this;
-    }
-
-    public AppBuilder addResetPasswordUseCase(){
-        ResetPasswordOutputBoundary presenter = new ResetPasswordPresenter(
-                resetPasswordViewModel, viewManagerModel, forgotPasswordViewModel);
-        ResetPasswordInputBoundary interactor = new ResetPasswordInteractor(
-                presenter, passwordHasher, userDataAccessObject, userSession);
-        ResetPasswordController controller = new ResetPasswordController(interactor);
-        resetPasswordView.setResetPasswordController(controller);
-        return this;
-    }
-
     public AppBuilder addRegisterUseCase(){
         final RegisterOutputBoundary registerPresenter = new RegisterPresenter(registerViewModel, viewManagerModel);
         final RegisterInputBoundary registerInteractor = new RegisterInteractor(registerPresenter, verificationService,
