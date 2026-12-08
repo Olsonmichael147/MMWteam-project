@@ -12,11 +12,23 @@ public class BoardSnapshotCodec {
         JSONObject slotsSnapShot = new JSONObject();
         JSONArray rows = new JSONArray();
 
-        for (int row = 0; row <= 12; row++) {
+        for (int row = 0; row < Board.ROWS; row++) {
             JSONArray cells = new JSONArray();
-            for (int col = 0; col <= 4; col++) {
+            for (int col = 0; col < Board.COLS; col++) {
                 JSONObject cell = new JSONObject();
-                CardAbstract card = board.getCardAtSlot(row, col).getCard();
+                Board.CardAtSlot cardAtSlot = board.getCardAtSlot(row, col);
+
+                if (cardAtSlot == null) {
+                    cells.put(cell);
+                    continue;
+                }
+
+                CardAbstract card = cardAtSlot.getCard();
+
+                if (card == null || card instanceof HandCard) {
+                    cells.put(cell);
+                    continue;
+                }
 
                 cell.put("hp", card.getHp());
                 cell.put("atk", card.getAtk());
@@ -33,7 +45,10 @@ public class BoardSnapshotCodec {
 
                 cells.put(cell);
             }
+            rows.put(cells);
         }
+
+        slotsSnapShot.put("rows", rows);
 
         return slotsSnapShot;
     }
@@ -43,6 +58,34 @@ public class BoardSnapshotCodec {
 
         CardAbstract[][] slots = new CardAbstract[13][5];
 
+        JSONObject snapShot = new JSONObject(boardString);
+        JSONArray rows = new JSONArray(snapShot.getJSONArray("rows"));
+
+        for (int row = 0; row < Board.ROWS; row++) {
+            JSONArray cells = new JSONArray(rows.getJSONArray(row));
+            for (int col = 0; col < Board.COLS; col++) {
+                JSONObject cell = new JSONObject(cells.getJSONObject(col));
+
+                if (!cell.isEmpty()) {
+                    CardAbstract card;
+                    if (row <= 5) {
+                        card = CardCopyFactory.copyCard(cell.getString("name"), cell.getString("type"), false);
+                    } else {
+                        card = CardCopyFactory.copyCard(cell.getString("name"), cell.getString("type"), true);
+                    }
+
+                    card.setAtk(cell.getInt("atk"));
+                    card.setHp(cell.getInt("hp"));
+                    card.setCharges(cell.getInt("ac"));
+
+                    slots[Board.ROWS - 1 - row][col] = card;
+                } else {
+                    slots[Board.ROWS - 1 - row][col] = null;
+                }
+
+
+            }
+        }
 
         return slots;
     }
