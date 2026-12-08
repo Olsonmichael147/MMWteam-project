@@ -24,6 +24,8 @@ import interface_adapter.confirm_email.ConfirmEmailPresenter;
 import interface_adapter.confirm_email.ConfirmEmailViewModel;
 import interface_adapter.data_access.FileAccessInterface;
 import interface_adapter.data_access.UserDataAccessObject;
+import interface_adapter.forgot_password.ForgotPasswordController;
+import interface_adapter.forgot_password.ForgotPasswordPresenter;
 import interface_adapter.forgot_password.ForgotPasswordViewModel;
 import interface_adapter.login.LoginController;
 import interface_adapter.register.RegisterPresenter;
@@ -32,10 +34,17 @@ import interface_adapter.login.LoginViewModel;
 import interface_adapter.register.RegisterController;
 import interface_adapter.login.LoginPresenter;
 
+import interface_adapter.reset_password.ResetPasswordController;
+import interface_adapter.reset_password.ResetPasswordPresenter;
+import interface_adapter.reset_password.ResetPasswordViewModel;
+import use_case.UserSession;
 import use_case.confirm_email.ConfirmEmailInputBoundary;
 import use_case.confirm_email.ConfirmEmailInteractor;
 import use_case.confirm_email.ConfirmEmailOutputBoundary;
 import use_case.data_access.UserDataAccessInterface;
+import use_case.forgot_password.ForgotPasswordInputBoundary;
+import use_case.forgot_password.ForgotPasswordInteractor;
+import use_case.forgot_password.ForgotPasswordOutputBoundary;
 import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInteractor;
 import use_case.password_hasher.PasswordHasher;
@@ -44,6 +53,9 @@ import use_case.register.RegisterInputBoundary;
 import use_case.register.RegisterInteractor;
 import use_case.register.RegisterOutputBoundary;
 import use_case.login.LoginOutputBoundary;
+import use_case.reset_password.ResetPasswordInputBoundary;
+import use_case.reset_password.ResetPasswordInteractor;
+import use_case.reset_password.ResetPasswordOutputBoundary;
 import use_case.userid_hasher.UserIDHasher;
 import use_case.verification.VerificationService;
 
@@ -62,6 +74,7 @@ public class AppBuilder{
     private PendingRegistration pendingRegistration = new PendingRegistration();
     private PasswordHasher passwordHasher = new PBKDF2Hasher();
     private UserIDHasher userIDHasher = new PBKDF2Hasher();
+    private UserSession userSession = new UserSession();
 
     private FileAccessInterface gitHubAPI = new GitHubAPI();
     private UserFactory userFactory = new UserFactory();
@@ -84,17 +97,12 @@ public class AppBuilder{
     private HomeView homeView;
 
     private BattleView battleView;
+    private BattleViewModel battleViewModel;
 
     private Client client;
 
     public AppBuilder(){
         mainPanel.setLayout(cardLayout);
-    }
-
-    public AppBuilder addTempView(){
-        mainPanel.add(new JPanel(), "after main");
-        mainPanel.add(new JPanel(), "after confirmEmail");
-        return this;
     }
 
     public AppBuilder addLoginView(){
@@ -131,6 +139,17 @@ public class AppBuilder{
         return this;
     }
 
+    public AppBuilder addBattleView() {
+        this.battleViewModel = new BattleViewModel();
+        BattlePresenter presenter = new BattlePresenter(this.battleViewModel);
+        BattleInteractor interactor = new BattleInteractor(new Board(), presenter);
+        BattleController controller = new BattleController(interactor);
+        String[] cards1 = {"Skit and Biscuit", "Flint", "Eliza", "Boris", "Eir", "Heathrow"};
+        String [] cards2 = {"Nathaniel", "Henry", "Jax", "Cleo", "Joey", "Melany"};
+        String[] cards3 = {"Battle Training", "Chain Lightning", "Hex"};
+        String[] cards4 = {"Healing Spring", "Smite", "Firebolt"};
+        this.battleView = new BattleView(this.battleViewModel, controller, cards1, cards2, cards3, cards4);
+        mainPanel.add(battleView, BattleViewModel.VIEW_NAME);
     public AppBuilder addBattleView(Client client) {
         this.battleView = new BattleBuilder().buildBattle(client);
         // Keep the board taller than the application viewport so the scroll pane
@@ -165,9 +184,9 @@ public class AppBuilder{
 
     public AppBuilder addConfirmEmailUseCase(){
         final ConfirmEmailOutputBoundary confirmEmailPresenter = new ConfirmEmailPresenter(confirmEmailViewModel,
-                viewManagerModel, registerViewModel);
+                viewManagerModel, registerViewModel, forgotPasswordViewModel);
         final ConfirmEmailInputBoundary confirmEmailInteractor = new ConfirmEmailInteractor(confirmEmailPresenter,
-                verificationService, pendingRegistration, userDataAccessObject, userFactory);
+                verificationService, pendingRegistration, userDataAccessObject, userFactory, userSession);
         ConfirmEmailController confirmEmailController = new ConfirmEmailController(confirmEmailInteractor);
         confirmEmailView.setConfirmEmailController(confirmEmailController);
         return this;
@@ -183,7 +202,7 @@ public class AppBuilder{
         }
 
         this.client = client;
-        final StartGameOutputBoundary startGamePresenter = new StartGamePresenter(viewManagerModel);
+        final StartGameOutputBoundary startGamePresenter = new StartGamePresenter(viewManagerModel, battleViewModel);
         final StartGameInputBoundary startGameInteractor = new StartGameInteractor(startGamePresenter);
         StartGameController startGameController = new StartGameController(startGameInteractor);
         client.setStartGameController(startGameController);

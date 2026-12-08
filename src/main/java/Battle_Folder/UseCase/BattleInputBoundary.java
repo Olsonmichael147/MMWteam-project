@@ -6,7 +6,7 @@ import Battle_Folder.Entities.*;
 public interface BattleInputBoundary {
 
     /** Shows the current board. */
-    void start();
+    void start(String[] creaturesB, String[] spellsB, String[] creaturesR, String[] spellsR);
 
     void placeCard(PrepTurn prepTurn, int row, int col, PrepCard card, boolean canAct);
 
@@ -33,4 +33,6 @@ public interface BattleInputBoundary {
     boolean isInBattle();
 
     void attack(int fromRow, int fromCol, int toRow, int toCol);
+
+    void castSpell(int fromRow, int fromCol, int toRow, int toCol);
 }

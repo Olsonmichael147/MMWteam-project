@@ -12,8 +12,8 @@ public class BattleController {
         this.interactor = interactor;
     }
 
-    public void start() {
-        interactor.start();
+    public void start(String[] creaturesB, String[] spellsB, String[] creaturesR, String[] spellsR) {
+        interactor.start(creaturesB, spellsB, creaturesR, spellsR);
     }
 
     /** Place a card in a slot (used by the game logic / demo setup). */
@@ -33,7 +33,9 @@ public class BattleController {
     }
     private PrepCard createPrepCard(HandCard card){return interactor.createPrepCard(card);}
     public void moveCard(int fromRow, int fromCol, int toRow, int toCol) {
-        interactor.moveCard(fromRow, fromCol, toRow, toCol);
+        if (!inBattle()){
+        interactor.moveCard(fromRow, fromCol, toRow, toCol);}
+        else{interactor.castSpell(fromRow, fromCol, toRow, toCol);}
     }
 
     /** Updates the ability charges of a board card. */
@@ -60,6 +62,10 @@ public class BattleController {
     public boolean inBattle() {return interactor.isInBattle();}
 
     public void attack(int fromRow, int fromCol, int toRow, int toCol) {
+        if (fromRow == 12 || fromRow == 0){
+            interactor.castSpell(fromRow, fromCol, toRow, toCol);
+            return;
+        }
         interactor.attack(fromRow, fromCol, toRow, toCol);
     }
 }

@@ -2,6 +2,8 @@ package Battle_Folder.UseCase;
 
 import Battle_Folder.Entities.*;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 /** Use case: carries out battle actions and reports the result. */
@@ -48,25 +50,42 @@ public class BattleInteractor implements BattleInputBoundary {
         if((blueTurn && (fromRow < 8 || toRow > 6)) || !blueTurn && (fromRow > 6 || toRow < 8) ){return;}
         else{
 
-           board.attack(fromRow, fromCol, toRow, toCol);
-           present();
+            board.attack(fromRow, fromCol, toRow, toCol);
+            present();
+
+        }
+    }
+
+    @Override
+    public void castSpell(int fromRow, int fromCol, int toRow, int toCol) {
+        if((blueTurn && (fromRow != 12)) || !blueTurn && fromRow != 0 ){return;}
+        else{
+            board.castSpell(fromRow, fromCol, toRow, toCol);
+            present();
 
         }
     }
 
 
     @Override
-    public void start() {
+    public void start(String[] creaturesB, String[] spellsB, String[] creaturesR, String[] spellsR) {
+        this.creaturesB = new ArrayList<>(Arrays.asList(creaturesB));
+        this.creaturesR = new ArrayList<>(Arrays.asList(creaturesR));
+        this.spellsB = new ArrayList<>(Arrays.asList(spellsB));
+        this.spellsR = new ArrayList<>(Arrays.asList(spellsR));
+        prepTurn = newPrepTurn();
+        board.setPrepTurn(prepTurn);
+        board.drawCard(this.creaturesB, blueTurn);
         present();
     }
 
     @Override
     public void placeCard(PrepTurn prepTurn,  int row, int col, PrepCard card, boolean canAct) {
         if (inPrep){
-        board.placeCard(prepTurn, row, col, card.getName(), card.getHp(),
-                card.getAtk(), card.getCost(), canAct, card.getAbilityCost());
-        card.revealAbility();
-        present();
+            board.placeCard(prepTurn, row, col, card.getName(), card.getHp(),
+                    card.getAtk(), card.getCost(), canAct, card.getAbilityCost());
+            card.revealAbility();
+            present();
         }
     }
     @Override
@@ -137,6 +156,7 @@ public class BattleInteractor implements BattleInputBoundary {
         for (int r = 0; r < Board.ROWS; r++) {
             for (int c = 0; c < Board.COLS; c++) {
                 Board.CardAtSlot slotCard = board.getCardAtSlot(r, c);
+                Board.SpellAtSlot spellCard = board.getSpellAtSlot(r, c);
 
                 if (slotCard != null && slotCard.getCard() != null) { // skip empty slots and decks
                     String phase = slotCard.getPhase();
@@ -147,6 +167,17 @@ public class BattleInteractor implements BattleInputBoundary {
                             phase.equals("Action"), phase.equals("Battle"),
                             slotCard.isHighlighted());
                 }
+                if (spellCard != null){
+                    SpellAbstract spell = spellCard.getCard();
+                    BattleOutputData.CardData cardData = new BattleOutputData.CardData(spell.getName(), 0, 0,
+                            0, 0, 0, true,
+                            false, false, false, spellCard.isHighlighted());
+                    cardData.setSpellEffect(spell.getDescription());
+                    cardData.setHarmful(spell.isHarmful());
+                    cards[r][c] = cardData;
+                }
+
+
             }
         }
         presenter.present(new BattleOutputData(board.getLayout(), cards, blueMana, redMana));
@@ -159,10 +190,29 @@ public class BattleInteractor implements BattleInputBoundary {
                 System.out.println(blueTurn? "Blue Wins!" : "Red Wins!");
             }
 
-
+            board.nextDisappearSpellCards(blueTurn);
             blueTurn = !blueTurn;
             battleTurn = new BattleTurn(blueTurn);
+            board.setBattleTurn(battleTurn);
             board.advanceToBattle();
+
+            for (int i = 0; i < 5; i++) {
+                if (blueTurn && board.getDisappearSpellCardsB().containsKey(i)) {
+                    board.placeSpell(battleTurn, 12, i,
+                            board.getDisappearSpellCardsB().get(i).getName(), false);
+                } else if (!blueTurn && board.getDisappearSpellCardsR().containsKey(i)) {
+                    board.placeSpell(battleTurn, 0, i,
+                            board.getDisappearSpellCardsR().get(i).getName(), false);
+                }
+            }
+            if (blueTurn) {
+                board.setDisappearSpellCardsB(new HashMap<>());
+                spellsB = board.drawCard(spellsB, true);
+            } else {
+                board.setDisappearSpellCardsR(new HashMap<>());
+                spellsR = board.drawCard(spellsR, false);
+            }
+
             showMana(battleTurn, battleTurn.isBlueTurn());
             present();
             sendBoardUpdate();
@@ -178,6 +228,8 @@ public class BattleInteractor implements BattleInputBoundary {
             redMana = null;
             blueTurn = !blueTurn;
             battleTurn = new BattleTurn(blueTurn);
+            board.setBattleTurn(battleTurn);
+            spellsB = board.drawCard(spellsB, true);
             showMana(battleTurn, battleTurn.isBlueTurn());
         }
 
@@ -186,7 +238,7 @@ public class BattleInteractor implements BattleInputBoundary {
             actionTurn = new ActionTurn(blueTurn);
             showMana(actionTurn, actionTurn.isBlueTurn());
             present();
-            }
+        }
         if (!blueTurn && turnNumber >= MAX_PREP_TURNS && inPrep) {
             inPrep = false;
             inAction = true;
@@ -223,11 +275,13 @@ public class BattleInteractor implements BattleInputBoundary {
                             board.getDissapearHandCardsR().get(i).getAbilityCost());
                 }
 
-            }
+            } // dissapear and draw resets, split it up for readability.
             if (blueTurn) {
                 board.setDisappearHandCardsB(new HashMap<>());
+                creaturesB = board.drawCard(creaturesB, true);
             } else {
                 board.setDissapearHandCardsR(new HashMap<>());
+                creaturesR = board.drawCard(creaturesR, false);
             }
 
             showMana(prepTurn, blueTurn);
