@@ -60,6 +60,12 @@ public class ClientHandler implements Runnable {
                 if (status.equals("HOME") && message.getType() == MessageType.QUEUE) {
                     Matchmaker.findMatch(this);
                 }
+
+                if (status.equals("GAME") && message.getType() == MessageType.BOARD_UPDATE) {
+                    if (opponent != null) {
+                        opponent.sendMessage(message);
+                    }
+                }
             } catch (IOException e) {
                 closeEverything();
                 break;

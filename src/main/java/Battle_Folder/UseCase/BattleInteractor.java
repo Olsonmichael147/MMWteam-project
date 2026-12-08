@@ -23,9 +23,15 @@ public class BattleInteractor implements BattleInputBoundary {
     private BattleTurn battleTurn;
     private BattleSocketBoundary battleSocketBoundary;
 
+    /** Creates an offline battle instance, such as the standalone UI preview. */
+    public BattleInteractor(Board board, BattleOutputBoundary presenter) {
+        this(board, presenter, ignored -> { });
+    }
+
     public BattleInteractor(Board board, BattleOutputBoundary presenter, BattleSocketBoundary socketBoundary) {
         this.board = board;
         this.presenter = presenter;
+        this.battleSocketBoundary = socketBoundary;
     }
 
     public boolean isInPrep(){return inPrep;}
@@ -159,6 +165,7 @@ public class BattleInteractor implements BattleInputBoundary {
             board.advanceToBattle();
             showMana(battleTurn, battleTurn.isBlueTurn());
             present();
+            sendBoardUpdate();
             return;
         }
 
@@ -190,6 +197,7 @@ public class BattleInteractor implements BattleInputBoundary {
             blueTurn = !blueTurn;
             actionTurn = new ActionTurn(blueTurn);
             showMana(actionTurn, actionTurn.isBlueTurn());
+            sendBoardUpdate();
             return;
         }
         if (inPrep) {
@@ -226,7 +234,13 @@ public class BattleInteractor implements BattleInputBoundary {
         }
 
         //send board data to opponent
-        this.battleSocketBoundary.sendBoard(board);
+        sendBoardUpdate();
+    }
+
+    private void sendBoardUpdate() {
+        if (battleSocketBoundary != null) {
+            battleSocketBoundary.sendBoard(board);
+        }
     }
 
 

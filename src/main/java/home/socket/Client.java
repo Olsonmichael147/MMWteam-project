@@ -1,5 +1,6 @@
 package home.socket;
 
+import Battle_Folder.InterfaceAdapter.ReceiveBoardController;
 import home.interface_adapter.start_game.StartGameController;
 import server.Message;
 import server.MessageCodec;
@@ -17,6 +18,7 @@ public class Client {
     private BufferedWriter bufferedWriter;
     private String username;
     private StartGameController startGameController;
+    private ReceiveBoardController receiveBoardController;
 
     public Client(Socket socket) {
         try {
@@ -62,6 +64,14 @@ public class Client {
                         if (message.getType() == MessageType.MATCH_FOUND) {
                             SwingUtilities.invokeLater(()->startGameController.startGame());
                         }
+
+                        if (message.getType() == MessageType.BOARD_UPDATE) {
+                            SwingUtilities.invokeLater(() -> {
+                                if (receiveBoardController != null) {
+                                    receiveBoardController.receiveBoard(message.getPayload());
+                                }
+                            });
+                        }
                     }
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -76,5 +86,9 @@ public class Client {
 
     public void setStartGameController(StartGameController startGameController) {
         this.startGameController = startGameController;
+    }
+
+    public void setReceiveBoardController(ReceiveBoardController receiveBoardController) {
+        this.receiveBoardController = receiveBoardController;
     }
 }

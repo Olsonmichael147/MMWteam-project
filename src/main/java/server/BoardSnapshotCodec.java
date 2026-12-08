@@ -4,8 +4,6 @@ import Battle_Folder.Entities.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import javax.smartcardio.Card;
-
 public class BoardSnapshotCodec {
 
     public static JSONObject boardToJSON(Board board) {
@@ -34,6 +32,7 @@ public class BoardSnapshotCodec {
                 cell.put("atk", card.getAtk());
                 cell.put("name", card.getName());
                 cell.put("ac", card.getCharges());
+                cell.put("owner", card.isOwner());
 
                 if (card instanceof BattleCard) {
                     cell.put("type", "Battle");
@@ -56,7 +55,7 @@ public class BoardSnapshotCodec {
 
     public static CardAbstract[][] stringToCardArray(String boardString) {
 
-        CardAbstract[][] slots = new CardAbstract[13][5];
+        CardAbstract[][] slots = new CardAbstract[Board.ROWS][Board.COLS];
 
         JSONObject snapShot = new JSONObject(boardString);
         JSONArray rows = new JSONArray(snapShot.getJSONArray("rows"));
@@ -68,11 +67,10 @@ public class BoardSnapshotCodec {
 
                 if (!cell.isEmpty()) {
                     CardAbstract card;
-                    if (row <= 5) {
-                        card = CardCopyFactory.copyCard(cell.getString("name"), cell.getString("type"), false);
-                    } else {
-                        card = CardCopyFactory.copyCard(cell.getString("name"), cell.getString("type"), true);
-                    }
+                    // This snapshot is from the opponent, so reverse ownership
+                    // along with the board orientation.
+                    boolean owner = !cell.getBoolean("owner");
+                    card = CardCopyFactory.copyCard(cell.getString("name"), cell.getString("type"), owner);
 
                     card.setAtk(cell.getInt("atk"));
                     card.setHp(cell.getInt("hp"));
