@@ -1,5 +1,6 @@
 package interface_adapter.confirm_email;
 
+import home.views.HomeView;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.forgot_password.ForgotPasswordViewModel;
 import interface_adapter.register.RegisterState;
@@ -31,7 +32,7 @@ public class ConfirmEmailPresenter implements ConfirmEmailOutputBoundary {
         registerState.setAction(RegisterState.RegisterViewActions.CLEAR_FIELDS);
         registerViewModel.notifyStateChanged();
 
-        viewManagerModel.setState("after confirmEmail");
+        viewManagerModel.setState(HomeView.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
     }
 
