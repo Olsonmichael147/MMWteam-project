@@ -19,5 +19,12 @@
         "passwordHash": "/Oc8cJAgrkmzopohWrjVJnsUcrmYaYeZCEXlZwFboz0=",
         "email": "michaelmao0712@gmail.com",
         "username": "michm"
+    },
+    {
+        "salt": "K5YdN4KFulASq//OecJgUg==",
+        "id": "KfXN81uaPI25PonaEXAM1j8lbBg6o/ZExdvPAbqTwnY=",
+        "passwordHash": "KcsPrkf+4cHCJxiMxQyl2oedua3Ck8PD1HEgKfsWTCo=",
+        "email": "mikedabest@icloud.com",
+        "username": "mikedabest"
     }
 ]
