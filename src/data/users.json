@@ -40,5 +40,12 @@
         "passwordHash": "lw73yAGaaTlBpaTzDICpJCcJSrKfOuH/5z70RvLqWzM=",
         "email": "olsonmichael147@gmail.com",
         "username": "olsonmichael"
+    },
+    {
+        "salt": "qxk4Gb35V+mBINiwHd4X4A==",
+        "id": "yMCNKLh8zqgcQ6q7heEao6WdzXbsntXsxE1MqUTVIrU=",
+        "passwordHash": "xH/QlVRl7Pk1FtOQeHTd91U2Ls8VU5/bzHPcLKNXXO8=",
+        "email": "hughjoy1234@gmail.com",
+        "username": "hughjoy1234"
     }
 ]
