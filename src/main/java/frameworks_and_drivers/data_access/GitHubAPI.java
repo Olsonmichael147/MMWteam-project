@@ -50,7 +50,8 @@ public class GitHubAPI implements FileAccessInterface {
 
             if (response.statusCode() != 200) {
                 throw new IllegalStateException(
-                        "Reading failed: " + response.statusCode()
+                        "Writing failed: " + response.statusCode()
+                                + "\n" + response.body()
                 );
             }
             JSONObject responseJson = new JSONObject(response.body());
@@ -106,6 +107,7 @@ public class GitHubAPI implements FileAccessInterface {
             if (response.statusCode() != 200) {
                 throw new IllegalStateException(
                         "Writing failed: " + response.statusCode()
+                                + "\n" + response.body()
                 );
             }
         }

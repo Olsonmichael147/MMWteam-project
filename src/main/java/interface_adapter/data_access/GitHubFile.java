@@ -5,7 +5,7 @@ import org.json.JSONObject;
 
 public class GitHubFile {
     private final JSONArray content;
-    private final String sha;
+    private String sha;
     private final String path;
 
     public GitHubFile(JSONArray content, String sha, String path) {
@@ -20,6 +20,10 @@ public class GitHubFile {
 
     public String getSha() {
         return sha;
+    }
+
+    public void setSha(String sha) {
+        this.sha = sha;
     }
 
     public JSONArray getContent() {

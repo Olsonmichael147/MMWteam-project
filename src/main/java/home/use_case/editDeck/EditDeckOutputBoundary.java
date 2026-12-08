@@ -4,4 +4,6 @@ package home.use_case.editDeck;
 public interface EditDeckOutputBoundary {
 
     void present(EditDeckOutputData data);
+
+    void switchToDeckView();
 }

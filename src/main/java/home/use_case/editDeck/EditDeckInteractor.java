@@ -40,6 +40,7 @@ public class EditDeckInteractor implements EditDeckInputBoundary {
     public void execute(String userID) {
         retrieveDeck(userID);
         present(-1, null);
+        presenter.switchToDeckView();
     }
 
     @Override

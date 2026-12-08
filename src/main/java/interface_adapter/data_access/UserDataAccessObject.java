@@ -31,6 +31,7 @@ public class UserDataAccessObject implements UserDataAccessInterface {
 
     @Override
     public void saveUser(User user){
+        userFile = gitHubAPI.readFile(USER_PATH);
         saveToMaps(user.getUsername(), user.getEmail(), user);
         JSONObject newUser = userToJSON(user);
         userFile.addObject(newUser);

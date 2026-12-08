@@ -3,14 +3,18 @@ package home.interface_adapter.editDecks;
 
 import home.use_case.editDeck.EditDeckOutputBoundary;
 import home.use_case.editDeck.EditDeckOutputData;
+import interface_adapter.ViewManagerModel;
 
 /** Turns use case results into display text. */
 public class EnterDeckPresenter implements EditDeckOutputBoundary {
 
     private final EnterDeckViewModel viewModel;
+    private final ViewManagerModel viewManagerModel;
 
-    public EnterDeckPresenter(EnterDeckViewModel viewModel) {
+    public EnterDeckPresenter(EnterDeckViewModel viewModel,
+                              ViewManagerModel viewManagerModel) {
         this.viewModel = viewModel;
+        this.viewManagerModel = viewManagerModel;
     }
 
     @Override
@@ -97,5 +101,11 @@ public class EnterDeckPresenter implements EditDeckOutputBoundary {
         }
 
         return "";
+    }
+
+    @Override
+    public void switchToDeckView() {
+        viewManagerModel.setState("decks");
+        viewManagerModel.notifyViewChanged();
     }
 }

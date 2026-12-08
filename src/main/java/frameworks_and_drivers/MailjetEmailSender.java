@@ -35,6 +35,9 @@ public class MailjetEmailSender implements EmailSender {
         try {
             MailjetResponse response = mailjetClient.post(request);
 
+            System.out.println("Mailjet status: " + response.getStatus());
+            System.out.println("Mailjet response: " + response.getData());
+
             if (response.getStatus() >= 300) {
                 throw new IllegalStateException("Email sending failed");
             }

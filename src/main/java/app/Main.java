@@ -17,9 +17,11 @@ public class Main {
                 .addForgotPasswordView()
                 .addResetPasswordView()
                 .addHomeView()
+
                 .addBattleView(client)
                 .addStartGameUseCase(client)
                 .addLoginUseCase()
+                .addEnterDeckUseCase()
                 .addEnterQueueUseCase()
                 .addRegisterUseCase()
                 .addConfirmEmailUseCase()

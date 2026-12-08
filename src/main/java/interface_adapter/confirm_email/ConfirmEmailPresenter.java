@@ -31,7 +31,7 @@ public class ConfirmEmailPresenter implements ConfirmEmailOutputBoundary {
         registerState.setAction(RegisterState.RegisterViewActions.CLEAR_FIELDS);
         registerViewModel.notifyStateChanged();
 
-        viewManagerModel.setState("after confirmEmail");
+        viewManagerModel.setState("home");
         viewManagerModel.notifyViewChanged();
     }
 

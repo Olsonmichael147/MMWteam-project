@@ -166,14 +166,34 @@ public class AppBuilder{
         mainPanel.add(homeView, HomeView.VIEW_NAME);
         return this;
     }
-    public AppBuilder addEnterDeckUseCase(){
-        if (userSession.getCurrentUser() == null){return this;}
+    public AppBuilder addEnterDeckUseCase() {
+
+        if (userSession.getCurrentUser() == null) {
+            return this;
+        }
+
+        String userID = userSession.getCurrentUser().getUsername();
+
         enterDeckViewModel = new EnterDeckViewModel();
-        editDeckInteractor = new EditDeckInteractor(new DisplayBoard(),
-                new DeckDataAccessObject(gitHubAPI, cardInfoFactory), new EnterDeckPresenter(enterDeckViewModel));
+
+        EnterDeckPresenter presenter = new EnterDeckPresenter(
+                enterDeckViewModel, viewManagerModel);
+
+        editDeckInteractor = new EditDeckInteractor(
+                new DisplayBoard(),
+                deckDataAccessObject,
+                presenter);
+
         enterDeckController = new EnterDeckController(editDeckInteractor);
-        enterDeckView = new DecksView(enterDeckViewModel,
-                enterDeckController, userSession.getCurrentUser().getUsername());
+
+        enterDeckView = new DecksView(
+                enterDeckViewModel,
+                enterDeckController,
+                userID);
+
+        mainPanel.add(enterDeckView, "decks");
+
+        homeView.addEnterDeckUseCase(enterDeckController, userID);
 
         return this;
     }

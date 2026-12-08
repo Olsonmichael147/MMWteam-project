@@ -29,6 +29,7 @@ public class BattleInteractor implements BattleInputBoundary {
     private ArrayList<String> creaturesR = new ArrayList<>();
     private ArrayList<String> spellsB = new ArrayList<>();
     private ArrayList<String> spellsR = new ArrayList<>();
+    private boolean gameOver = false;
 
     /** Creates an offline battle instance, such as the standalone UI preview. */
     public BattleInteractor(Board board, BattleOutputBoundary presenter) {
