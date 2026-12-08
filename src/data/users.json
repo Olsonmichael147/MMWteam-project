@@ -33,5 +33,12 @@
         "passwordHash": "2dvvR32Rc7CD7m1Mp4Bu3ZK8Us4Kb/4kuGc/UdiPwzI=",
         "email": "olsonmichael147@gmail.com",
         "username": "olsonmichael"
+    },
+    {
+        "salt": "otdvPPNEtb7gDb7YnLCFFg==",
+        "id": "VboK/ymxR0i8YxFTbDP3PBtPyiZ7JSjfTaz8xcMcIF4=",
+        "passwordHash": "im/c2ChbGjn1aYKit+iEKsXHdjbowTqG6NdGtU97KA8=",
+        "email": "platinum_probiotic040@simplelogin.com",
+        "username": "user3"
     }
 ]
