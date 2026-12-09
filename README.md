@@ -100,17 +100,14 @@ A fast paced card game that has 3 phases, a variety of cards with unique abiliti
 
 ### UML Class Diagram
 
+[Card UML diagrams](https://drive.google.com/file/d/1oIoTKmomPt72aPcFHcOv7aD3GrvA7iov/view?usp=sharing)
 
 ### Sequence Diagrams
 
----
+[End turn sequence diagram](https://drive.google.com/file/d/1Ga5iVdmWz2OY4j-5Lt88r0OMgg1T7h9S/view?usp=sharing)
 
-## How to Run
-
-The Server.java in the server package must be run first. 
-Then the Main.java in the app package can be run, with the environment variables
 ---
 
 ## Notes
 
-[Any additional project information.]
+A few things are currently unfinished. The enter queue use case does not update the view after the player joins the matchmaking queue. Also after the match ends there is no way to return to the home page. We also hope to implement abilities for cards in the future, and deck creation.
