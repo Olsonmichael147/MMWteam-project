@@ -20,13 +20,12 @@ A fast paced card game that has 3 phases, a variety of cards with unique abiliti
 
 ## User Stories
 
-### As a strategic card gamer, I want a lot of cards to choose from to strategically construct my deck
 
 ### As a competitive online gamer, I want to play live online battles against other players my skill level
 
 ### As a person with a short attention span, I want to interact with my cards throughout the phases of the battle.
 
-### As a casual gamer, I want to be able to create an account and login to save my decks
+### As a casual gamer, I want to be able to create an account and login, and to only play against other players who are logged in so there isn't bots or unverified opponents.
 
 (Add additional user stories as needed.)
 
@@ -34,21 +33,18 @@ A fast paced card game that has 3 phases, a variety of cards with unique abiliti
 
 ## Use Cases
 
-### The user can queue for a match and will get put in a match when a match is found, matchmaking is based on user's elo - Michael M
+### The user can queue for a match and will get put in a match when a match is found - Michael M
 ### User moves and interactions are sent to their opponent in real time - Michael M
 
 ### Battle card interaction use case: user can click card and perform an available action - Michael O
 ### Battle preparation use case: User can choose a card to play during the preparation phase - Michael O
-### ...
+### Battle action use case (ability charge assignment): User can add ability charges to their cards, allowing them to use abilities later - Michael O
+### Battle battle phase use case: User can click on cards to attack opponent and kill their cards - Michael O
 
-### Users are required to create an account or login to access game and their data is stored in a database. Will
+### Users are required to create an account or login to access game and their data is stored in a JSON file- Will
 
-### Deck creation: A user can use a deck creation page to build and save their deck. Will
+### Email authentication: Users are emailed a code when registering, or if they forgot their password - Will
 
-### Weather: Weather (From API) changes affect card properties - Will
-
-
-(Add additional use cases as needed.)
 
 ---
 
@@ -56,63 +52,47 @@ A fast paced card game that has 3 phases, a variety of cards with unique abiliti
 
 | Team Member | MVP Use Case |
 |-------------|--------------|
-| Name | Use Case |
-| Name | Use Case |
-| Name | Use Case |
+| Michael Mao | Queueing for a match and receiving real time game updates |
+| Michael O | Prep, action, and battle phases of the game |
+| Will | User login and data persistence in file, email authentication |
 
 ---
 
-## Entities
+
+## Entities (not all of them)
 
 ### BattleCard
-- int hp
-- int atk
-- Ability ability
 
+### ActionCard
 
-### Ability
-- int numFriendly
-- int numEnemy
-- void doAbility(ArrayList of selected cards)
+### SpellCard
 
+### PrepCard
 
-### Field
-- ArrayList<BattleCard> player1Backline
-- ArrayList<BattleCard> player1Frontline
-- BattleCard player1General
-- ArrayList<BattleCard> player2Backline
-- ArrayList<BattleCard> player2Frontline
-- BattleCard player2General
-- ArrayList<BattleCard> graveyard
+### HandCard
 
-
-
-### Deck
-- ArrayList<BattleCard> cards
+### Board
 
 ### User
-- String username
-- String password
-- ArrayList<Deck> decks
-- int elo
 
-### Game
-- String phase
-- String currentPlayer
-
-
-
-(Add additional entities as needed.)
 
 ---
 
 ## API Usage
 
-**API Name:**
+**API Name:** Mailjet
 
-**Documentation:** [Link]
+**Documentation:** [[Link](https://dev.mailjet.com/docs/email-api/email-api-overview/about-mailjet-api)]
 
-**How it is used in the program:**
+**How it is used in the program:** Sending emails to user to verify account
+
+## API Usage
+
+**API Name:** Github REST API
+
+**Documentation:** [[Link][(https://dev.mailjet.com/docs/email-api/email-api-overview/about-mailjet-api)](https://docs.github.com/en/rest)]
+
+**How it is used in the program:** Storing user data
 
 ---
 
@@ -127,8 +107,8 @@ A fast paced card game that has 3 phases, a variety of cards with unique abiliti
 
 ## How to Run
 
-[Instructions for running the program.]
-
+The Server.java in the server package must be run first. 
+Then the Main.java in the app package can be run, with the environment variables
 ---
 
 ## Notes
