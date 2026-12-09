@@ -82,7 +82,7 @@ A fast paced card game that has 3 phases, a variety of cards with unique abiliti
 
 **API Name:** Mailjet
 
-**Documentation:** [[Link](https://dev.mailjet.com/docs/email-api/email-api-overview/about-mailjet-api)]
+**Documentation:** [Link](https://dev.mailjet.com/docs/email-api/email-api-overview/about-mailjet-api)
 
 **How it is used in the program:** Sending emails to user to verify account
 
@@ -90,7 +90,7 @@ A fast paced card game that has 3 phases, a variety of cards with unique abiliti
 
 **API Name:** Github REST API
 
-**Documentation:** [[Link][(https://dev.mailjet.com/docs/email-api/email-api-overview/about-mailjet-api)](https://docs.github.com/en/rest)]
+**Documentation:** [Link](https://docs.github.com/en/rest)
 
 **How it is used in the program:** Storing user data
 
